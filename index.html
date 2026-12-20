@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#2563eb" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="يوسف فايق" id="meta-app-title" />
+  <link rel="icon" id="dynamic-favicon" href="" />
+  <link rel="apple-touch-icon" id="dynamic-apple-icon" href="" />
+  <link rel="manifest" id="dynamic-manifest" href="" />
+  <title>يوسف فايق — مطور مواقع وتطبيقات ويب</title>
+
+  <!-- Firebase Compat SDKs (قاعدة بيانات حقيقية ومجانية Spark Plan) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card-bg: #ffffff;
+      --soft-bg: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #ef4444;
+      --success: #10b981;
+      --radius: 22px;
+      --shadow: 0 12px 32px -12px rgba(15, 23, 42, 0.12);
+    }
+
+    [data-theme="dark"] {
+      --bg: #070d19;
+      --card-bg: #0f1a2e;
+      --soft-bg: #0a1222;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #1e2d4a;
+      --shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Cairo", sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      transition: background-color 0.25s, color 0.25s;
+      line-height: 1.65;
+      padding-bottom: 70px;
+    }
+
+    /* Sticky Navbar */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--card-bg) 88%, transparent);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .brand-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1.5px solid var(--primary);
+      background: var(--soft-bg);
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.2s;
+    }
+
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn:hover { border-color: var(--primary); }
+
+    .install-banner {
+      display: none;
+      max-width: 760px;
+      margin: 12px auto 0;
+      padding: 0 14px;
+    }
+
+    .install-banner-inner {
+      background: linear-gradient(135deg, var(--primary), #1d4ed8);
+      color: #fff;
+      border-radius: 18px;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 16px 14px;
+    }
+
+    /* Drawer */
+    .drawer-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      z-index: 150;
+      display: none;
+    }
+
+    .drawer {
+      position: fixed;
+      top: 0;
+      right: 0;
+      width: 265px;
+      height: 100%;
+      background: var(--card-bg);
+      border-left: 1px solid var(--border);
+      padding: 20px 16px;
+      z-index: 160;
+      transform: translateX(100%);
+      transition: transform 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .drawer.open { transform: translateX(0); }
+    .drawer a, .drawer button.nav-link {
+      text-decoration: none;
+      color: var(--text);
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-size: 0.92rem;
+      text-align: right;
+      cursor: pointer;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      animation: fadeUp 0.35s ease;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-tag {
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+      display: inline-block;
+    }
+
+    .accent-bar {
+      width: 46px;
+      height: 4px;
+      background: var(--primary);
+      border-radius: 99px;
+      margin-bottom: 12px;
+    }
+
+    .hero-title {
+      font-size: 1.95rem;
+      font-weight: 900;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .hero-sub {
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      margin-bottom: 20px;
+    }
+
+    /* Buttons */
+    .btn-primary, .btn-outline, .btn-amber, .btn-dark, .btn-danger, .btn-success {
+      cursor: pointer;
+      border: none;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 12px 18px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.15s, opacity 0.2s;
+      text-decoration: none;
+    }
+
+    .btn-primary:active, .btn-outline:active, .btn-amber:active { transform: scale(0.96); }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 20px color-mix(in srgb, var(--primary) 32%, transparent);
+    }
+    .btn-outline { background: var(--card-bg); color: var(--text); border: 1px solid var(--border); }
+    .btn-amber { background: var(--accent); color: #0f172a; }
+    .btn-dark { background: #0f172a; color: #fff; }
+    .btn-success { background: var(--success); color: #fff; }
+    .btn-danger { background: var(--danger); color: #fff; padding: 7px 12px; font-size: 0.8rem; border-radius: 10px; }
+    .btn-block { width: 100%; }
+    .hero-btns { display: flex; flex-direction: column; gap: 10px; }
+
+    /* Profile Banner */
+    .profile-banner {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      background: #0f172a;
+      aspect-ratio: 4 / 3.2;
+      margin-bottom: 14px;
+    }
+
+    .profile-banner img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .profile-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(15, 23, 42, 0.92) 8%, rgba(15, 23, 42, 0.18) 55%, transparent);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 20px;
+      color: #fff;
+    }
+
+    .profile-overlay h2 { font-size: 1.6rem; font-weight: 900; }
+    .profile-overlay p { font-size: 0.9rem; opacity: 0.92; }
+
+    /* Mini Tech List */
+    .mini-tech-list { display: flex; flex-direction: column; gap: 10px; }
+    .mini-tech-item {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: var(--shadow);
+    }
+
+    .mini-tech-badge { font-weight: 900; color: var(--primary); font-size: 0.95rem; }
+    .mini-tech-num { color: var(--text-muted); font-size: 0.82rem; margin-inline-start: 6px; font-weight: 700; }
+
+    /* About */
+    .about-icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: color-mix(in srgb, var(--primary) 12%, transparent);
+      color: var(--primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      margin-bottom: 12px;
+    }
+
+    .avail-note {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      color: var(--success);
+      font-weight: 800;
+      font-size: 0.9rem;
+    }
+
+    /* Workflow Steps */
+    .step-item { padding: 14px 0; border-bottom: 1px solid var(--border); }
+    .step-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .step-head { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.02rem; margin-bottom: 4px; }
+    .step-num { color: var(--primary); font-weight: 900; font-size: 0.9rem; }
+
+    /* Detailed Skills */
+    .skill-detail-card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .skill-detail-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .skill-detail-badge { font-weight: 900; font-size: 1.2rem; color: var(--primary); }
+    .skill-level-pill { font-size: 0.8rem; color: var(--text-muted); font-weight: 700; }
+    .skill-checks { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .skill-check-row { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; font-weight: 600; }
+    .check-circle {
+      width: 22px; height: 22px; border-radius: 50%; border: 1.8px solid var(--primary);
+      color: var(--primary); display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; flex-shrink: 0;
+    }
+
+    /* Projects */
+    .projects-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+    .project-card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--shadow);
+    }
+    .project-img { width: 100%; height: 200px; object-fit: cover; background: var(--border); display: block; }
+    .project-body { padding: 18px; }
+    .project-meta { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .price-pill {
+      background: color-mix(in srgb, var(--success) 15%, transparent); color: var(--success);
+      font-weight: 800; font-size: 0.82rem; padding: 4px 10px; border-radius: 99px;
+    }
+    .project-features { margin: 12px 0; display: flex; flex-direction: column; gap: 6px; }
+
+    /* Partners / Logos Grid */
+    .partners-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .partner-box {
+      background: var(--soft-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 8px;
+      text-align: center;
+    }
+    .partner-box img {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      border-radius: 10px;
+      margin-bottom: 6px;
+    }
+
+    /* Contact Info */
+    .contact-info-box {
+      background: var(--soft-bg); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px; display: flex; align-items: center; gap: 12px;
+      margin-bottom: 10px; text-decoration: none; color: var(--text);
+    }
+    .contact-icon {
+      width: 44px; height: 44px; border-radius: 12px; display: flex; align-items: center;
+      justify-content: center; font-size: 1.25rem; flex-shrink: 0;
+    }
+    .contact-icon.blue { background: #dbeafe; color: #2563eb; }
+    .contact-icon.green { background: #dcfce7; color: #16a34a; }
+
+    /* Forms */
+    .form-group { margin-bottom: 12px; }
+    label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+    input, textarea, select {
+      width: 100%; background: var(--soft-bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 14px; padding: 11px 14px; font-size: 0.92rem; outline: none;
+    }
+    input:focus, textarea:focus, select:focus { border-color: var(--primary); }
+
+    /* Native Label File Upload Button (يشتغل 100% على كل الموبايلات والـ WebView) */
+    .file-upload-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: var(--card-bg);
+      color: var(--text);
+      border: 1.5px dashed var(--primary);
+      border-radius: 14px;
+      padding: 10px 16px;
+      font-size: 0.86rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.15s;
+      user-select: none;
+    }
+    .file-upload-label:active { transform: scale(0.96); }
+    .file-upload-label:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+    .native-file-input {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Social Accordion */
+    .accordion-btn {
+      width: 100%; background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+      padding: 14px 16px; display: flex; justify-content: space-between; align-items: center;
+      font-weight: 700; color: var(--text); cursor: pointer;
+    }
+    .accordion-panel { display: none; margin-top: 10px; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    .accordion-panel.open { display: flex; }
+    .social-chip {
+      text-decoration: none; background: var(--card-bg); color: var(--text); border: 1px solid var(--border);
+      padding: 9px 15px; border-radius: 99px; font-size: 0.86rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+
+    footer { text-align: center; margin-top: 26px; color: var(--text-muted); font-size: 0.82rem; padding: 0 10px; }
+
+    .scroll-top {
+      position: fixed; bottom: 20px; left: 16px; width: 46px; height: 46px; border-radius: 14px;
+      background: var(--primary); color: #fff; border: none; font-size: 1.2rem; font-weight: 900;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35); cursor: pointer; z-index: 90;
+    }
+
+    /* Admin Modal */
+    #admin-modal {
+      position: fixed; inset: 0; background: var(--bg); z-index: 300; display: none;
+      overflow-y: auto; padding: 16px 14px 100px;
+    }
+    .admin-wrap { max-width: 720px; margin: 0 auto; }
+    .admin-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
+    .shield-badge {
+      width: 48px; height: 48px; border-radius: 14px; background: #fef3c7; color: #d97706;
+      display: flex; align-items: center; justify-content: center; font-size: 1.4rem; flex-shrink: 0;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 99px;
+      font-size: 0.82rem; font-weight: 800; border: 1px solid;
+    }
+    .status-pill.local { background: #eff6ff; color: #1d4ed8; border-color: #bfdbfe; }
+    .status-pill.online { background: #ecfdf5; color: #059669; border-color: #a7f3d0; }
+    .status-pill.err { background: #fef2f2; color: #dc2626; border-color: #fecaca; }
+
+    .admin-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 14px; }
+    .admin-tab {
+      white-space: nowrap; padding: 9px 14px; border-radius: 12px; border: 1px solid var(--border);
+      background: var(--card-bg); color: var(--text); font-weight: 800; font-size: 0.84rem; cursor: pointer;
+    }
+    .admin-tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .admin-panel { display: none; }
+    .admin-panel.active { display: block; }
+    .admin-close-float { position: fixed; bottom: 18px; left: 18px; z-index: 320; }
+
+    .list-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+      background: var(--soft-bg); border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; margin-top: 8px; flex-wrap: wrap;
+    }
+    .list-item-thumb { width: 44px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .upload-preview {
+      width: 72px; height: 72px; border-radius: 14px; object-fit: cover;
+      border: 1px solid var(--border); margin-top: 8px; display: none;
+    }
+    .upload-preview.round { border-radius: 50%; }
+
+    .hint { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    .toast {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 10px 22px; border-radius: 99px;
+      font-weight: 700; font-size: 0.88rem; box-shadow: var(--shadow); z-index: 500; display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Navbar -->
+  <header>
+    <div class="brand">
+      <img id="nav-avatar" class="brand-avatar" src="" alt="" />
+      <span id="nav-name">يوسف فايق</span>
+    </div>
+    <div class="nav-actions">
+      <button class="icon-btn" onclick="triggerInstall()" id="nav-install-btn" style="display:none; background:var(--primary); color:#fff; border:none;">📲 تثبيت</button>
+      <button class="icon-btn" onclick="toggleLang()" id="lang-btn">EN 文A</button>
+      <button class="icon-btn" onclick="toggleTheme()" id="theme-btn">🌙</button>
+      <button class="icon-btn" onclick="openDrawer()">☰</button>
+    </div>
+  </header>
+
+  <!-- Install Prompt Banner -->
+  <div class="install-banner" id="install-banner">
+    <div class="install-banner-inner">
+      <div>
+        <div style="font-weight:900; font-size:0.95rem;" id="inst-title">ثبّت التطبيق على جهازك</div>
+        <div style="font-size:0.78rem; opacity:0.9;">سيعمل بنفس الأيقونة والشكل كتطبيق مستقل</div>
+      </div>
+      <div style="display:flex; gap:6px;">
+        <button class="btn-amber" style="padding:7px 14px; font-size:0.82rem;" onclick="triggerInstall()">تثبيت الآن</button>
+        <button class="icon-btn" style="background:rgba(255,255,255,0.2); color:#fff; border:none;" onclick="document.getElementById('install-banner').style.display='none'">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Drawer -->
+  <div class="drawer-overlay" id="drawer-overlay" onclick="closeDrawer()"></div>
+  <nav class="drawer" id="drawer">
+    <h3 style="margin-bottom:8px; color:var(--primary);">القائمة السريعة</h3>
+    <a href="#sec-home" onclick="closeDrawer()">🏠 الرئيسية</a>
+    <a href="#sec-about" onclick="closeDrawer()">👤 نبذة عني</a>
+    <a href="#sec-skills" onclick="closeDrawer()">⚡ التقنيات والمهارات</a>
+    <a href="#sec-projects" onclick="closeDrawer()">💼 المشاريع والأعمال</a>
+    <a href="#sec-partners" onclick="closeDrawer()">🤝 الشركاء والعملاء</a>
+    <a href="#sec-contact" onclick="closeDrawer()">✉️ تواصل معي</a>
+    <button class="nav-link" style="background:var(--primary); color:#fff; border:none;" onclick="closeDrawer(); triggerInstall();">📲 تثبيت التطبيق على الهاتف</button>
+    <button class="btn-outline" style="margin-top:auto;" onclick="closeDrawer()">إغلاق</button>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+
+    <!-- 1. Hero Section -->
+    <section class="card" id="sec-home">
+      <span class="section-tag" id="hero-tag">مطور مواقع وتطبيقات ويب</span>
+      <h1 class="hero-title" id="hero-title">يوسف فايق – طالب ومطور مواقع ويب</h1>
+      <p class="hero-sub" id="hero-desc"></p>
+      <div class="hero-btns">
+        <a href="#sec-contact" class="btn-primary btn-block" id="btn-hero-primary">✨ اطلب موقعك الآن</a>
+        <a href="#sec-skills" class="btn-outline btn-block" id="btn-hero-secondary">⚡ اكتشف مهاراتي وخدماتي</a>
+      </div>
+    </section>
+
+    <!-- 2. Profile Image Banner & Mini Tech Stack -->
+    <section class="card">
+      <div class="profile-banner">
+        <img id="hero-img" src="" alt="الصورة الشخصية" />
+        <div class="profile-overlay">
+          <h2 id="banner-name">يوسف فايق</h2>
+          <p id="banner-role">مطور مواقع وتطبيقات ويب</p>
+        </div>
+      </div>
+      <div class="mini-tech-list" id="mini-tech-list"></div>
+    </section>
+
+    <!-- 3. About Section -->
+    <section class="card" id="sec-about">
+      <div class="about-icon-box">👤</div>
+      <h2 style="font-size:1.55rem; font-weight:900; margin-bottom:10px;" id="about-title">نبذة عن يوسف فايق</h2>
+      <p id="about-desc" style="color:var(--text-muted);"></p>
+      <div class="avail-note" id="about-avail"></div>
+    </section>
+
+    <!-- 4. Workflow Section -->
+    <section class="card">
+      <div class="accent-bar"></div>
+      <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:8px;">منهجية العمل</h2>
+      <div id="workflow-list"></div>
+    </section>
+
+    <!-- 5. Skills Section -->
+    <section id="sec-skills" style="margin-bottom:24px;">
+      <div style="text-align:center; margin:24px 0 16px;">
+        <span class="section-tag">اللغات والتقنيات المعتمدة</span>
+        <h2 style="font-size:1.55rem; font-weight:900; margin-bottom:6px;">HTML • CSS • JavaScript</h2>
+        <p style="color:var(--text-muted); font-size:0.9rem;" id="skills-sub"></p>
+      </div>
+      <div id="detailed-skills-list"></div>
+    </section>
+
+    <!-- 6. Projects Section -->
+    <section id="sec-projects" style="margin-bottom:24px;">
+      <div style="text-align:center; margin:24px 0 16px;">
+        <span class="section-tag">أحدث الأعمال</span>
+        <h2 style="font-size:1.55rem; font-weight:900;">المشاريع المنفذة</h2>
+      </div>
+      <div class="projects-grid" id="projects-list"></div>
+    </section>
+
+    <!-- 7. Partners Section -->
+    <section class="card" id="sec-partners" style="display:none;">
+      <span class="section-tag">الشركاء والعملاء</span>
+      <h2 style="font-size:1.45rem; font-weight:900; margin-bottom:6px;">جهات سعدت بالعمل معها</h2>
+      <div class="partners-grid" id="partners-list"></div>
+    </section>
+
+    <!-- 8. Contact Section (Secret Admin Trigger inside!) -->
+    <section class="card" id="sec-contact">
+      <span class="section-tag">تواصل مباشر</span>
+      <h2 style="font-size:1.55rem; font-weight:900; margin-bottom:6px;" id="contact-title">تواصل مع يوسف فايق</h2>
+      <p style="color:var(--text-muted); font-size:0.92rem; margin-bottom:16px;" id="contact-sub"></p>
+
+      <a class="contact-info-box" id="contact-email-box" href="mailto:yousef.fayek.dev@gmail.com">
+        <div class="contact-icon blue">✉️</div>
+        <div style="overflow:hidden;">
+          <div style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">البريد الإلكتروني</div>
+          <div style="font-weight:800; direction:ltr; text-align:right; overflow:hidden; text-overflow:ellipsis;" id="val-email-box"></div>
+        </div>
+      </a>
+
+      <a class="contact-info-box" id="contact-phone-box" href="https://wa.me/201065298676" target="_blank">
+        <div class="contact-icon green">📱</div>
+        <div>
+          <div style="font-size:0.8rem; color:var(--text-muted); font-weight:700;">الهاتف / واتساب</div>
+          <div style="font-weight:800; direction:ltr; text-align:right;" id="val-phone-box"></div>
+        </div>
+      </a>
+
+      <form onsubmit="handleContactSubmit(event)" style="margin-top:16px;">
+        <div class="form-group">
+          <label>الاسم الكريم</label>
+          <input type="text" id="msg-name" placeholder="اكتب اسمك الكريم ..." />
+        </div>
+        <div class="form-group">
+          <label>البريد الإلكتروني</label>
+          <input type="text" id="msg-email" placeholder="اكتب بريدك الإلكتروني ..." />
+        </div>
+        <div class="form-group">
+          <label>الرسالة</label>
+          <textarea id="msg-body" rows="4" placeholder="اكتب رسالتك أو استفسارك هنا ..."></textarea>
+        </div>
+        <button type="submit" class="btn-primary btn-block">✈️ إرسال الرسالة</button>
+      </form>
+    </section>
+
+    <!-- 9. Social Accordion -->
+    <section style="text-align:center; margin-top:20px;">
+      <h3 style="font-size:1.05rem; font-weight:800; margin-bottom:10px;" id="social-heading">حسابات يوسف فايق الرسمية</h3>
+      <button class="accordion-btn" onclick="toggleSocialAccordion()">
+        <span id="social-acc-label">🌐 صفحات التواصل المتاحة</span>
+        <span id="social-acc-arrow">⌄</span>
+      </button>
+      <div class="accordion-panel" id="social-panel"></div>
+    </section>
+
+    <footer id="footer-text">
+      © 2026 يوسف فايق • مطور مواقع وتطبيقات ويب<br/>
+      تطبيق PWA قابل للتثبيت من المتصفح ويعمل بدون اتصال بالإنترنت
+    </footer>
+  </main>
+
+  <button class="scroll-top" onclick="window.scrollTo({top:0, behavior:'smooth'})" title="للأعلى">↑</button>
+
+  <!-- Hidden Admin Control Panel -->
+  <div id="admin-modal">
+    <div class="admin-wrap">
+      <div class="admin-top">
+        <div>
+          <h2 style="font-size:1.45rem; font-weight:900;">لوحة تحكم الأدمن</h2>
+          <p style="font-size:0.84rem; color:var(--text-muted);">تحكم كامل في كل شيء + رفع صور شغال 100% + أيقونة التطبيق + Firebase</p>
+        </div>
+        <div class="shield-badge">🛡️</div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; flex-wrap:wrap; gap:8px;">
+        <span class="status-pill local" id="db-status-pill">🗄️ وضع محلي (LocalStorage)</span>
+        <button class="icon-btn" onclick="closeAdmin()">✕</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" onclick="switchAdminTab('tab-projects', this)">💼 المشاريع</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-profile', this)">👤 الهوية والأيقونة</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-partners', this)">🤝 الشركاء</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-contact', this)">✉️ الرسائل والتواصل</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-socials', this)">🌐 السوشيال</button>
+        <button class="admin-tab" onclick="switchAdminTab('tab-db', this)">🔥 قاعدة البيانات (Firebase)</button>
+      </div>
+
+      <!-- TAB 1: Projects -->
+      <div class="admin-panel active" id="tab-projects">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">إضافة مشروع جديد</h3>
+          <div class="form-group"><input type="text" id="p-title-ar" placeholder="اسم المشروع (عربي)" /></div>
+          <div class="form-group"><input type="text" id="p-title-en" placeholder="اسم المشروع (إنجليزي)" /></div>
+          <div class="form-group"><input type="text" id="p-desc-ar" placeholder="وصف المشروع (عربي)" /></div>
+          <div class="form-group"><input type="text" id="p-desc-en" placeholder="وصف المشروع (إنجليزي)" /></div>
+          <div class="form-group"><input type="text" id="p-price" placeholder="السعر (مثال: 500 ج.م أو $50 أو مجاني)" /></div>
+          <div class="form-group"><input type="text" id="p-link" placeholder="رابط الموقع الإلكتروني للزيارة (https://...)" /></div>
+          <div class="form-group">
+            <label>صورة المشروع (رفع من جهازك أو رابط)</label>
+            <input type="text" id="p-img-url" placeholder="رابط صورة المشروع (اختياري)" oninput="previewAdminImg(this.value, 'p-img-preview')" />
+            <div style="margin-top:8px; display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <label for="p-img-file" class="file-upload-label">↑ رفع صورة من الموبايل</label>
+              <input type="file" id="p-img-file" class="native-file-input" accept="image/*" onchange="handleImgUpload(event, 'project')" />
+              <img id="p-img-preview" class="upload-preview" style="margin:0;" alt="" />
+            </div>
+          </div>
+          <div class="form-group">
+            <textarea id="p-features" rows="3" placeholder="الإمكانيات والمميزات (اكتب كل ميزة في سطر جديد)"></textarea>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; margin-bottom:14px; cursor:pointer;">
+            <input type="checkbox" id="p-published" checked style="width:18px; height:18px;" />
+            نشر المشروع مباشرة على الموقع
+          </label>
+          <button class="btn-primary btn-block" onclick="addProject()">+ حفظ ونشر المشروع</button>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:8px;">المشاريع الحالية</h3>
+          <div id="admin-projects-list"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Profile, App Icon (PWA) & Secret Code -->
+      <div class="admin-panel" id="tab-profile">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">هوية التطبيق + الأيقونة عند التثبيت + الصورة الشخصية</h3>
+
+          <div class="form-group">
+            <label>أيقونة التطبيق (بتظهر على شاشة الموبايل لما حد يثبته!)</label>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <label for="app-icon-file" class="file-upload-label">📲 رفع أيقونة التطبيق</label>
+              <input type="file" id="app-icon-file" class="native-file-input" accept="image/*" onchange="handleImgUpload(event, 'appIcon')" />
+              <img id="app-icon-preview" class="upload-preview" style="margin:0;" alt="" />
+            </div>
+            <div class="hint">ارفع لوجو أو صورتك هنا عشان لما أي حد يعمل "تثبيت" للتطبيق من المتصفح تظهر بنفس الأيقونة!</div>
+          </div>
+
+          <div class="form-group">
+            <label>الصورة الشخصية (البانر الرئيسي في الصفحة)</label>
+            <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+              <label for="pf-img-file" class="file-upload-label">📷 رفع صورة شخصية</label>
+              <input type="file" id="pf-img-file" class="native-file-input" accept="image/*" onchange="handleImgUpload(event, 'avatar')" />
+              <img id="pf-img-preview" class="upload-preview round" style="margin:0;" alt="" />
+            </div>
+          </div>
+
+          <div class="form-group"><label>الاسم (عربي)</label><input type="text" id="pf-name-ar" /></div>
+          <div class="form-group"><label>الاسم (إنجليزي)</label><input type="text" id="pf-name-en" /></div>
+          <div class="form-group"><label>المسمى الوظيفي (عربي)</label><input type="text" id="pf-role-ar" /></div>
+          <div class="form-group"><label>نبذة مختصرة (عربي)</label><textarea id="pf-about-ar" rows="3"></textarea></div>
+          <div class="form-group"><label>اللون الأساسي للتطبيق</label><input type="color" id="pf-color" style="height:44px; padding:3px;" /></div>
+          <div class="form-group">
+            <label>الكود السري لفتح الأدمن (من فورم الرسائل)</label>
+            <input type="text" id="pf-secret" placeholder="مثال: admin2026" />
+          </div>
+          <button class="btn-primary btn-block" onclick="saveProfileSettings()">💾 حفظ الهوية والأيقونة والإعدادات</button>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-bottom:10px;">نسخ احتياطي (Backup)</h3>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" onclick="exportBackup()">⬇️ تصدير JSON</button>
+            <label for="import-json" class="file-upload-label" style="border-style:solid;">⬆️ استيراد JSON</label>
+            <input type="file" id="import-json" class="native-file-input" accept=".json" onchange="importBackup(event)" />
+            <button class="btn-danger" onclick="resetAll()">إعادة ضبط</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Partners / Logos -->
+      <div class="admin-panel" id="tab-partners">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">إضافة شريك أو عميل (مع رفع اللوجو)</h3>
+          <div class="form-group"><input type="text" id="pt-name" placeholder="اسم الشركة أو العميل" /></div>
+          <div class="form-group">
+            <label for="pt-img-file" class="file-upload-label">🖼️ رفع لوجو الشريك</label>
+            <input type="file" id="pt-img-file" class="native-file-input" accept="image/*" onchange="handleImgUpload(event, 'partner')" />
+            <img id="pt-img-preview" class="upload-preview" alt="" />
+          </div>
+          <button class="btn-primary btn-block" onclick="addPartner()">+ إضافة شريك</button>
+          <div id="admin-partners-list" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Messages & Contact -->
+      <div class="admin-panel" id="tab-contact">
+        <div class="card">
+          <h3 style="margin-bottom:10px;">رسائل الزوار الواردة</h3>
+          <div id="admin-messages-list"></div>
+        </div>
+        <div class="card">
+          <h3 style="margin-bottom:12px;">تعديل بيانات قسم التواصل</h3>
+          <div class="form-group"><label>عنوان القسم (عربي)</label><input type="text" id="c-title-ar" /></div>
+          <div class="form-group"><label>عنوان القسم (إنجليزي)</label><input type="text" id="c-title-en" /></div>
+          <div class="form-group"><label>الوصف الفرعي (عربي)</label><input type="text" id="c-sub-ar" /></div>
+          <div class="form-group"><label>البريد الإلكتروني</label><input type="text" id="c-email" /></div>
+          <div class="form-group"><label>رقم الهاتف / واتساب</label><input type="text" id="c-phone" /></div>
+          <button class="btn-primary btn-block" onclick="saveContactSettings()">💾 حفظ بيانات التواصل</button>
+        </div>
+      </div>
+
+      <!-- TAB 5: Social Links -->
+      <div class="admin-panel" id="tab-socials">
+        <div class="card">
+          <h3 style="margin-bottom:12px;">إدارة روابط السوشيال ميديا</h3>
+          <div class="form-group">
+            <select id="s-platform">
+              <option value="whatsapp">💬 واتساب</option>
+              <option value="facebook">📘 فيسبوك</option>
+              <option value="instagram">📸 إنستجرام</option>
+              <option value="tiktok">🎵 تيك توك</option>
+              <option value="youtube">▶️ يوتيوب</option>
+              <option value="telegram">✈️ تيليجرام</option>
+              <option value="github">💻 GitHub</option>
+              <option value="linkedin">💼 LinkedIn</option>
+              <option value="email">✉️ إيميل</option>
+              <option value="website">🌐 موقع</option>
+            </select>
+          </div>
+          <div class="form-group"><input type="text" id="s-label" placeholder="اسم الزر (مثال: إنستجرام)" /></div>
+          <div class="form-group"><input type="text" id="s-url" placeholder="الرابط أو الرقم" /></div>
+          <button class="btn-primary btn-block" onclick="addSocial()">+ إضافة رابط</button>
+          <div id="admin-socials-list" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- TAB 6: Real Free Database (Firebase Realtime DB) -->
+      <div class="admin-panel" id="tab-db">
+        <div class="card">
+          <h3 style="margin-bottom:8px;">🔥 الربط بقاعدة بيانات حقيقية ومجانية (Firebase)</h3>
+          <p style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">
+            بمجرد ما تحط بيانات مشروعك المجاني من <b>Firebase Realtime Database</b> هنا، كل المشاريع والصور والرسائل والأيقونة هتتخزن أونلاين وتظهر لكل الزوار فوراً!
+          </p>
+          <div class="form-group">
+            <label>Firebase API Key</label>
+            <input type="text" id="fb-apiKey" placeholder="AIzaSy..." style="direction:ltr;" />
+          </div>
+          <div class="form-group">
+            <label>Database URL (الأهم)</label>
+            <input type="text" id="fb-databaseURL" placeholder="https://your-project-default-rtdb.firebaseio.com" style="direction:ltr;" />
+          </div>
+          <div class="form-group">
+            <label>Project ID</label>
+            <input type="text" id="fb-projectId" placeholder="your-project-id" style="direction:ltr;" />
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-success" style="flex:1;" onclick="connectAndSaveFirebase()">🔌 اتصال ومزامنة الآن</button>
+            <button class="btn-danger" onclick="disconnectFirebase()">فصل Firebase</button>
+          </div>
+          <div class="hint" style="margin-top:10px;">
+            خطوة سريعة في Firebase: اعمل مشروع مجاني ← Realtime Database ← Create Database (وضع Test mode) ← انسخ الـ URL و الـ Project ID وحطهم هنا.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-dark admin-close-float" onclick="closeAdmin()">إغلاق</button>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const defaultData = {
+      lang: "ar",
+      theme: "light",
+      primaryColor: "#2563eb",
+      secretCode: "admin2026",
+      profile: {
+        nameAr: "يوسف فايق",
+        nameEn: "Yousef Fayek",
+        roleAr: "مطور مواقع وتطبيقات ويب",
+        roleEn: "Web & App Developer",
+        heroTitleAr: "يوسف فايق – طالب ومطور مواقع ويب",
+        heroTitleEn: "Yousef Fayek – Student & Web Developer",
+        heroDescAr: "طالب شغوف بتطوير الويب، أبني مواقع وتطبيقات ويب سريعة ومتجاوبة تعتمد كلياً على أساسيات الويب الثلاث: هيكلة HTML، تنسيق CSS، وبرمجة JavaScript.",
+        heroDescEn: "Passionate web developer building fast, responsive web apps using core web technologies: HTML, CSS, and JavaScript.",
+        aboutAr: "أنا طالب ومطور مواقع ويب أركز على كتابة شيفرة نظيفة ومنظمة، وأؤمن بأن إتقان اللغات الثلاث الأساسية للويب — HTML و CSS و JavaScript — يكفي لبناء تجارب ويب سريعة وموثوقة وقابلة للتشغيل حتى دون اتصال بالإنترنت.",
+        aboutEn: "I focus on clean, structured code and fast offline-ready web experiences built with HTML, CSS, and JavaScript.",
+        availAr: "متاح لتنفيذ مواقع الويب والتعاون في المشاريع الطلابية والتقنية",
+        availEn: "Available for web projects and student/tech collaborations",
+        avatar: "https://api.dicebear.com/9.x/avataaars/svg?seed=Yousef",
+        appIcon: ""
+      },
+      contact: {
+        titleAr: "تواصل مع يوسف فايق",
+        titleEn: "Get in Touch with Yousef Fayek",
+        subAr: "أرسل استفسارك أو رسالتك مباشرة وسيتم الرد عليك في أقرب وقت.",
+        subEn: "Send your message directly and we will reply shortly.",
+        email: "yousef.fayek.dev@gmail.com",
+        phone: "+20 10 65298676"
+      },
+      skills: [
+        {
+          badge: "HTML", num: "01", title: "HTML5", level: "إتقان متقدم",
+          short: "هيكلة وبناء صفحات الويب",
+          desc: "بناء البنية الأساسية لصفحات الويب باستخدام الوسوم الدلالية الحديثة والنماذج التفاعلية ومعايير SEO.",
+          checks: ["الهيكلة الدلالية (Semantic HTML5)", "بناء النماذج والتحقق الأساسي", "تهيئة الصفحات لمحركات البحث (SEO)"]
+        },
+        {
+          badge: "CSS", num: "02", title: "CSS3", level: "إتقان متقدم",
+          short: "التنسيق والتصميم المتجاوب",
+          desc: "تصميم واجهات مستخدم عصرية ومتجاوبة مع كل الشاشات باستخدام CSS Grid و Flexbox والأنيميشن.",
+          checks: ["تخطيطات CSS Grid و Flexbox", "التصميم المتجاوب (Responsive Design)", "الأنيميشن والانتقالات السلسة"]
+        },
+        {
+          badge: "JS", num: "03", title: "JavaScript", level: "إتقان متقدم",
+          short: "البرمجة والتفاعل الديناميكي",
+          desc: "تطوير المنطق البرمجي، إدارة البيانات المحلية والسحابية (Firebase)، وبناء تطبيقات PWA.",
+          checks: ["معالجة عناصر الصفحة (DOM)", "إدارة البيانات المحلية و Firebase", "البرمجة التفاعلية ومعالجة الأحداث"]
+        }
+      ],
+      workflow: [
+        { num: "01", title: "هيكلة واضحة بلغة HTML", desc: "تقسيم الصفحة بعناصر دلالية دقيقة تضمن سرعة الفهم وسهولة الوصول." },
+        { num: "02", title: "تصميم متجاوب بلغة CSS", desc: "بناء واجهات متناسقة تتكيف مع الهواتف والأجهزة اللوحية والحواسيب." },
+        { num: "03", title: "تفاعل حي وقاعدة بيانات", desc: "ربط البيانات محلياً أو مع Firebase لتجربة استخدام فورية وسريعة." }
+      ],
+      projects: [],
+      partners: [],
+      socials: [
+        { platform: "whatsapp", label: "واتساب", url: "201065298676" },
+        { platform: "email", label: "البريد الإلكتروني", url: "yousef.fayek.dev@gmail.com" }
+      ],
+      messages: []
+    };
+
+    const icons = {
+      whatsapp: "💬", facebook: "📘", instagram: "📸", tiktok: "🎵",
+      youtube: "▶️", telegram: "✈️", github: "💻", linkedin: "💼",
+      email: "✉️", website: "🌐"
+    };
+
+    let tempProjectImg = "", tempAvatarImg = "", tempAppIcon = "", tempPartnerImg = "";
+    let deferredInstallPrompt = null;
+    let fbDb = null;
+    let data = loadLocal();
+
+    function loadLocal() {
+      try {
+        const s = localStorage.getItem("yfPortfolioV5") || localStorage.getItem("yfPortfolioV4");
+        return s ? JSON.parse(s) : JSON.parse(JSON.stringify(defaultData));
+      } catch {
+        return JSON.parse(JSON.stringify(defaultData));
+      }
+    }
+
+    function saveData() {
+      try {
+        localStorage.setItem("yfPortfolioV5", JSON.stringify(data));
+      } catch {
+        alert("مساحة التخزين المحلي ممتلئة، استخدم صور أصغر حجماً أو اربط التطبيق بـ Firebase.");
+      }
+      if (fbDb) {
+        fbDb.ref("portfolioData").set(data).catch(() => {});
+      }
+      updateDynamicPWA();
+      return true;
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.style.display = "block";
+      setTimeout(() => (t.style.display = "none"), 2600);
+    }
+
+    // ========= Dynamic PWA Manifest + Same App Icon =========
+    function updateDynamicPWA() {
+      const iconUrl = data.profile.appIcon || data.profile.avatar || defaultData.profile.avatar;
+      const appName = data.profile.nameAr || "بورتفوليو";
+
+      document.getElementById("meta-theme-color").setAttribute("content", data.primaryColor || "#2563eb");
+      document.getElementById("meta-app-title").setAttribute("content", appName);
+      document.getElementById("dynamic-favicon").setAttribute("href", iconUrl);
+      document.getElementById("dynamic-apple-icon").setAttribute("href", iconUrl);
+
+      const manifest = {
+        name: `${appName} — ${data.profile.roleAr || ""}`,
+        short_name: appName,
+        start_url: location.href,
+        display: "standalone",
+        background_color: data.theme === "dark" ? "#070d19" : "#f1f5f9",
+        theme_color: data.primaryColor || "#2563eb",
+        icons: [
+          { src: iconUrl, sizes: "192x192", type: "image/jpeg", purpose: "any maskable" },
+          { src: iconUrl, sizes: "512x512", type: "image/jpeg", purpose: "any maskable" }
+        ]
+      };
+
+      const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+      const url = URL.createObjectURL(blob);
+      const old = document.getElementById("dynamic-manifest");
+      if (old && old.dataset.blobUrl) URL.revokeObjectURL(old.dataset.blobUrl);
+      old.href = url;
+      old.dataset.blobUrl = url;
+    }
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      document.getElementById("nav-install-btn").style.display = "inline-flex";
+      document.getElementById("install-banner").style.display = "block";
+    });
+
+    async function triggerInstall() {
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        document.getElementById("install-banner").style.display = "none";
+      } else {
+        alert("لتثبيت التطبيق على موبايلك:\n• أندرويد (Chrome): افتح القائمة (⋮) ثم اضغط «تثبيت التطبيق / Add to Home screen».\n• آيفون (Safari): اضغط زر المشاركة (↑) ثم «إضافة إلى الشاشة الرئيسية».");
+      }
+    }
+
+    // ========= Firebase Realtime Database =========
+    const EMBEDDED_FIREBASE_CFG = {
+      apiKey: "AIzaSyDknNc_vVMcNhpL3PAq4ZbTEbyIkfNlBoI",
+      authDomain: "yousef-fayk.firebaseapp.com",
+      databaseURL: "https://yousef-fayk-default-rtdb.firebaseio.com",
+      projectId: "yousef-fayk",
+      storageBucket: "yousef-fayk.firebasestorage.app",
+      messagingSenderId: "1084689690981",
+      appId: "1:1084689690981:web:6c3e1e2b1eb88d3c56718c",
+      measurementId: "G-9L458RDX9B"
+    };
+
+    function getFirebaseCfg() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("yfFirebaseCfg") || "null");
+        return Object.assign({}, EMBEDDED_FIREBASE_CFG, saved || {});
+      } catch {
+        return Object.assign({}, EMBEDDED_FIREBASE_CFG);
+      }
+    }
+
+    function setDbStatus(text, type) {
+      const el = document.getElementById("db-status-pill");
+      if (!el) return;
+      el.textContent = text;
+      el.className = `status-pill ${type}`;
+    }
+
+    function initFirebaseFromStorage() {
+      const cfg = getFirebaseCfg();
+      if (!cfg || !cfg.databaseURL || typeof firebase === "undefined") return;
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(cfg);
+        fbDb = firebase.database();
+        setDbStatus("🟢 متصل بقاعدة بيانات Firebase (yousef-fayk)", "online");
+        fbDb.ref("portfolioData").on("value", (snap) => {
+          const val = snap.val();
+          if (val) {
+            data = Object.assign(JSON.parse(JSON.stringify(defaultData)), val);
+            localStorage.setItem("yfPortfolioV5", JSON.stringify(data));
+            render();
+          }
+        }, () => {
+          setDbStatus("🔴 تحقق من قواعد Realtime Database", "err");
+        });
+      } catch {
+        setDbStatus("🔴 خطأ في اتصال Firebase", "err");
+      }
+    }
+
+    function connectAndSaveFirebase() {
+      const apiKey = document.getElementById("fb-apiKey").value.trim();
+      const databaseURL = document.getElementById("fb-databaseURL").value.trim();
+      const projectId = document.getElementById("fb-projectId").value.trim();
+      if (!databaseURL) return alert("اكتب رابط قاعدة البيانات (Database URL) على الأقل!");
+      localStorage.setItem("yfFirebaseCfg", JSON.stringify({ apiKey, databaseURL, projectId }));
+      const mergedCfg = Object.assign({}, EMBEDDED_FIREBASE_CFG, { apiKey, databaseURL, projectId });
+      try {
+        if (!firebase.apps.length) firebase.initializeApp(mergedCfg);
+        fbDb = firebase.database();
+        fbDb.ref("portfolioData").set(data).then(() => {
+          setDbStatus("🟢 متصل بقاعدة بيانات Firebase", "online");
+          showToast("✅ تم الربط والمزامنة مع Firebase بنجاح!");
+        }).catch(() => {
+          setDbStatus("🔴 تعذر الكتابة — تأكد من قواعد Test mode", "err");
+        });
+      } catch {
+        alert("تأكد من صحة بيانات Firebase.");
+      }
+    }
+
+    function disconnectFirebase() {
+      localStorage.removeItem("yfFirebaseCfg");
+      fbDb = null;
+      setDbStatus("🗄️ وضع محلي (LocalStorage)", "local");
+      showToast("تم فصل Firebase والرجوع للوضع المحلي.");
+    }
+
+    // ========= Rendering =========
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", data.theme || "light");
+      document.documentElement.style.setProperty("--primary", data.primaryColor || "#2563eb");
+      document.getElementById("theme-btn").textContent = data.theme === "dark" ? "☀️" : "🌙";
+    }
+
+    function toggleTheme() {
+      data.theme = data.theme === "dark" ? "light" : "dark";
+      saveData();
+      applyTheme();
+    }
+
+    function toggleLang() {
+      data.lang = data.lang === "ar" ? "en" : "ar";
+      document.documentElement.dir = data.lang === "ar" ? "rtl" : "ltr";
+      document.getElementById("lang-btn").textContent = data.lang === "ar" ? "EN 文A" : "AR 文A";
+      saveData();
+      render();
+    }
+
+    function openDrawer() {
+      document.getElementById("drawer-overlay").style.display = "block";
+      document.getElementById("drawer").classList.add("open");
+    }
+
+    function closeDrawer() {
+      document.getElementById("drawer-overlay").style.display = "none";
+      document.getElementById("drawer").classList.remove("open");
+    }
+
+    function toggleSocialAccordion() {
+      const p = document.getElementById("social-panel");
+      document.getElementById("social-acc-arrow").textContent = p.classList.toggle("open") ? "⌃" : "⌄";
+    }
+
+    function formatSocialUrl(platform, url) {
+      const v = (url || "").trim();
+      if (platform === "whatsapp") return v.startsWith("http") ? v : `https://wa.me/${v.replace(/[^\d]/g, "")}`;
+      if (platform === "email") return v.startsWith("mailto:") ? v : `mailto:${v}`;
+      return v.startsWith("http") ? v : `https://${v}`;
+    }
+
+    function esc(s) {
+      return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    function render() {
+      applyTheme();
+      updateDynamicPWA();
+      const isAr = data.lang !== "en";
+      const p = data.profile;
+      const c = data.contact;
+      const appIcon = p.appIcon || p.avatar || defaultData.profile.avatar;
+
+      document.getElementById("nav-name").textContent = isAr ? p.nameAr : p.nameEn;
+      document.getElementById("nav-avatar").src = appIcon;
+      document.getElementById("hero-tag").textContent = isAr ? p.roleAr : p.roleEn;
+      document.getElementById("hero-title").textContent = isAr ? p.heroTitleAr : p.heroTitleEn;
+      document.getElementById("hero-desc").textContent = isAr ? p.heroDescAr : p.heroDescEn;
+      document.getElementById("btn-hero-primary").textContent = isAr ? "✨ اطلب موقعك الآن" : "✨ Order Your Website";
+      document.getElementById("btn-hero-secondary").textContent = isAr ? "⚡ اكتشف مهاراتي وخدماتي" : "⚡ Explore Skills & Services";
+      document.getElementById("hero-img").src = p.avatar || defaultData.profile.avatar;
+      document.getElementById("banner-name").textContent = isAr ? p.nameAr : p.nameEn;
+      document.getElementById("banner-role").textContent = isAr ? p.roleAr : p.roleEn;
+      document.getElementById("about-title").textContent = isAr ? `نبذة عن ${p.nameAr}` : `About ${p.nameEn}`;
+      document.getElementById("about-desc").textContent = isAr ? p.aboutAr : p.aboutEn;
+      document.getElementById("about-avail").textContent = isAr ? p.availAr : p.availEn;
+
+      document.getElementById("contact-title").textContent = isAr ? c.titleAr : c.titleEn;
+      document.getElementById("contact-sub").textContent = isAr ? c.subAr : c.subEn;
+      document.getElementById("val-email-box").textContent = c.email;
+      document.getElementById("contact-email-box").href = `mailto:${c.email}`;
+      document.getElementById("val-phone-box").textContent = c.phone;
+      document.getElementById("contact-phone-box").href = `https://wa.me/${(c.phone || "").replace(/[^\d]/g, "")}`;
+
+      document.getElementById("skills-sub").textContent = `التقنيات الأساسية التي يعتمد عليها ${p.nameAr} في تطوير وبناء جميع مواقعه وتطبيقاته.`;
+
+      document.getElementById("mini-tech-list").innerHTML = (data.skills || []).map(s => `
+        <div class="mini-tech-item">
+          <div><div style="font-weight:900;">${esc(s.title)}<span class="mini-tech-num">${esc(s.num)}</span></div>
+          <div style="font-size:0.84rem; color:var(--text-muted);">${esc(s.short)}</div></div>
+          <span class="mini-tech-badge">${esc(s.badge)}</span>
+        </div>
+      `).join("");
+
+      document.getElementById("workflow-list").innerHTML = (data.workflow || []).map(w => `
+        <div class="step-item">
+          <div class="step-head"><span class="step-num">${esc(w.num)}</span><span>${esc(w.title)}</span></div>
+          <p style="font-size:0.9rem; color:var(--text-muted);">${esc(w.desc)}</p>
+        </div>
+      `).join("");
+
+      document.getElementById("detailed-skills-list").innerHTML = (data.skills || []).map(s => `
+        <div class="skill-detail-card">
+          <div class="accent-bar"></div>
+          <div class="skill-detail-top"><span class="skill-detail-badge">${esc(s.badge)}</span><span class="skill-level-pill">${esc(s.level)}</span></div>
+          <h3 style="font-size:1.25rem; font-weight:900; margin-bottom:8px;">${esc(s.title)}</h3>
+          <p style="font-size:0.92rem; color:var(--text-muted);">${esc(s.desc)}</p>
+          <div class="skill-checks">${(s.checks || []).map(ch => `<div class="skill-check-row"><span class="check-circle">✓</span><span>${esc(ch)}</span></div>`).join("")}</div>
+        </div>
+      `).join("");
+
+      const visibleProjects = (data.projects || []).filter(pr => pr.published !== false);
+      document.getElementById("projects-list").innerHTML = visibleProjects.length
+        ? visibleProjects.map(pr => `
+          <div class="project-card">
+            ${pr.img ? `<img class="project-img" src="${esc(pr.img)}" alt="${esc(pr.titleAr)}" />` : ""}
+            <div class="project-body">
+              <div class="project-meta">
+                <h3 style="font-size:1.15rem; font-weight:800;">${esc(isAr ? pr.titleAr : (pr.titleEn || pr.titleAr))}</h3>
+                ${pr.price ? `<span class="price-pill">${esc(pr.price)}</span>` : ""}
+              </div>
+              <p style="font-size:0.9rem; color:var(--text-muted);">${esc(isAr ? pr.descAr : (pr.descEn || pr.descAr))}</p>
+              ${(pr.features && pr.features.length) ? `<div class="project-features">${pr.features.map(f => `<div class="skill-check-row"><span class="check-circle">✓</span><span>${esc(f)}</span></div>`).join("")}</div>` : ""}
+              ${pr.link ? `<a class="btn-primary btn-block" style="margin-top:10px;" href="${esc(pr.link)}" target="_blank" rel="noopener">🔗 زيارة المشروع</a>` : ""}
+            </div>
+          </div>
+        `).join("")
+        : `<div class="card" style="text-align:center; color:var(--text-muted);">لا توجد مشاريع منشورة حالياً. أضف أول مشروع لك من لوحة الأدمن!</div>`;
+
+      const partners = data.partners || [];
+      const ptSec = document.getElementById("sec-partners");
+      if (partners.length) {
+        ptSec.style.display = "block";
+        document.getElementById("partners-list").innerHTML = partners.map(pt => `
+          <div class="partner-box">
+            ${pt.img ? `<img src="${esc(pt.img)}" alt="${esc(pt.name)}" />` : ""}
+            <div style="font-size:0.84rem; font-weight:800;">${esc(pt.name)}</div>
+          </div>
+        `).join("");
+      } else {
+        ptSec.style.display = "none";
+      }
+
+      document.getElementById("social-heading").textContent = isAr ? `حسابات ${p.nameAr} الرسمية` : `${p.nameEn}'s Official Accounts`;
+      document.getElementById("social-acc-label").textContent = `🌐 صفحات التواصل المتاحة (${(data.socials || []).length})`;
+      document.getElementById("social-panel").innerHTML = (data.socials || []).map(s => `
+        <a class="social-chip" href="${esc(formatSocialUrl(s.platform, s.url))}" target="_blank" rel="noopener">
+          <span>${icons[s.platform] || "🌐"}</span><span>${esc(s.label)}</span>
+        </a>
+      `).join("");
+    }
+
+    // Secret Trigger via Contact Form
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById("msg-name").value.trim();
+      const email = document.getElementById("msg-email").value.trim();
+      const body = document.getElementById("msg-body").value.trim();
+
+      const secret = (data.secretCode || "admin2026").trim();
+      if (body === secret || email === secret || name === secret) {
+        document.getElementById("msg-name").value = "";
+        document.getElementById("msg-email").value = "";
+        document.getElementById("msg-body").value = "";
+        openAdmin();
+        return;
+      }
+
+      if (!body) return showToast("اكتب رسالتك أولاً!");
+      data.messages = data.messages || [];
+      data.messages.unshift({ name: name || "زائر", email: email || "غير محدد", body, date: new Date().toLocaleString("ar-EG") });
+      saveData();
+      document.getElementById("msg-name").value = "";
+      document.getElementById("msg-email").value = "";
+      document.getElementById("msg-body").value = "";
+      showToast("✅ تم إرسال رسالتك بنجاح!");
+    }
+
+    // Admin Controls
+    function openAdmin() {
+      document.getElementById("admin-modal").style.display = "block";
+      document.getElementById("c-title-ar").value = data.contact.titleAr;
+      document.getElementById("c-title-en").value = data.contact.titleEn;
+      document.getElementById("c-sub-ar").value = data.contact.subAr;
+      document.getElementById("c-email").value = data.contact.email;
+      document.getElementById("c-phone").value = data.contact.phone;
+
+      document.getElementById("pf-name-ar").value = data.profile.nameAr;
+      document.getElementById("pf-name-en").value = data.profile.nameEn;
+      document.getElementById("pf-role-ar").value = data.profile.roleAr;
+      document.getElementById("pf-about-ar").value = data.profile.aboutAr;
+      document.getElementById("pf-color").value = data.primaryColor;
+      document.getElementById("pf-secret").value = data.secretCode;
+      previewAdminImg(data.profile.avatar, "pf-img-preview");
+      previewAdminImg(data.profile.appIcon || data.profile.avatar, "app-icon-preview");
+
+      const cfg = getFirebaseCfg();
+      if (cfg) {
+        document.getElementById("fb-apiKey").value = cfg.apiKey || "";
+        document.getElementById("fb-databaseURL").value = cfg.databaseURL || "";
+        document.getElementById("fb-projectId").value = cfg.projectId || "";
+      }
+
+      renderAdminLists();
+    }
+
+    function closeAdmin() {
+      document.getElementById("admin-modal").style.display = "none";
+      render();
+    }
+
+    function switchAdminTab(tabId, btn) {
+      document.querySelectorAll(".admin-panel").forEach(el => el.classList.remove("active"));
+      document.querySelectorAll(".admin-tab").forEach(el => el.classList.remove("active"));
+      document.getElementById(tabId).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    function previewAdminImg(src, id) {
+      const el = document.getElementById(id);
+      if (src) { el.src = src; el.style.display = "block"; }
+      else { el.style.display = "none"; }
+    }
+
+    function handleImgUpload(event, target) {
+      const input = event.target;
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement("canvas");
+          const max = target === "appIcon" ? 256 : (target === "partner" ? 220 : (target === "avatar" ? 450 : 800));
+          let w = img.width, h = img.height;
+          if (w > h && w > max) { h = Math.round((h * max) / w); w = max; }
+          else if (h > max) { w = Math.round((w * max) / h); h = max; }
+          canvas.width = w; canvas.height = h;
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          const url = canvas.toDataURL("image/jpeg", 0.8);
+          if (target === "avatar") { tempAvatarImg = url; previewAdminImg(url, "pf-img-preview"); showToast("✅ تم تجهيز الصورة الشخصية — اضغط حفظ!"); }
+          else if (target === "appIcon") { tempAppIcon = url; previewAdminImg(url, "app-icon-preview"); showToast("✅ تم تجهيز أيقونة التطبيق — اضغط حفظ!"); }
+          else if (target === "partner") { tempPartnerImg = url; previewAdminImg(url, "pt-img-preview"); showToast("✅ تم رفع لوجو الشريك!"); }
+          else { tempProjectImg = url; document.getElementById("p-img-url").value = ""; previewAdminImg(url, "p-img-preview"); showToast("✅ تم رفع صورة المشروع!"); }
+          input.value = "";
+        };
+        img.onerror = () => showToast("تعذر قراءة الصورة، جرب صورة تانية.");
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function addProject() {
+      const titleAr = document.getElementById("p-title-ar").value.trim();
+      if (!titleAr) return alert("اكتب اسم المشروع بالعربي!");
+      const featuresRaw = document.getElementById("p-features").value.trim();
+      data.projects = data.projects || [];
+      data.projects.unshift({
+        titleAr,
+        titleEn: document.getElementById("p-title-en").value.trim(),
+        descAr: document.getElementById("p-desc-ar").value.trim(),
+        descEn: document.getElementById("p-desc-en").value.trim(),
+        price: document.getElementById("p-price").value.trim(),
+        link: document.getElementById("p-link").value.trim(),
+        img: tempProjectImg || document.getElementById("p-img-url").value.trim(),
+        features: featuresRaw ? featuresRaw.split("\n").map(x => x.trim()).filter(Boolean) : [],
+        published: document.getElementById("p-published").checked
+      });
+      saveData();
+      tempProjectImg = "";
+      ["p-title-ar","p-title-en","p-desc-ar","p-desc-en","p-price","p-link","p-img-url","p-features"].forEach(id => document.getElementById(id).value = "");
+      previewAdminImg("", "p-img-preview");
+      renderAdminLists();
+      showToast("✅ تمت إضافة المشروع!");
+    }
+
+    function deleteProject(i) { data.projects.splice(i, 1); saveData(); renderAdminLists(); }
+    function deleteMessage(i) { data.messages.splice(i, 1); saveData(); renderAdminLists(); }
+    function deleteSocial(i) { data.socials.splice(i, 1); saveData(); renderAdminLists(); }
+    function deletePartner(i) { data.partners.splice(i, 1); saveData(); renderAdminLists(); }
+
+    function addPartner() {
+      const name = document.getElementById("pt-name").value.trim();
+      if (!name) return alert("اكتب اسم الشريك!");
+      data.partners = data.partners || [];
+      data.partners.push({ name, img: tempPartnerImg });
+      tempPartnerImg = "";
+      document.getElementById("pt-name").value = "";
+      previewAdminImg("", "pt-img-preview");
+      saveData();
+      renderAdminLists();
+      showToast("✅ تمت إضافة الشريك!");
+    }
+
+    function saveContactSettings() {
+      data.contact.titleAr = document.getElementById("c-title-ar").value.trim();
+      data.contact.titleEn = document.getElementById("c-title-en").value.trim();
+      data.contact.subAr = document.getElementById("c-sub-ar").value.trim();
+      data.contact.email = document.getElementById("c-email").value.trim();
+      data.contact.phone = document.getElementById("c-phone").value.trim();
+      saveData();
+      showToast("✅ تم حفظ بيانات التواصل!");
+    }
+
+    function saveProfileSettings() {
+      data.profile.nameAr = document.getElementById("pf-name-ar").value.trim() || "يوسف فايق";
+      data.profile.nameEn = document.getElementById("pf-name-en").value.trim() || "Yousef Fayek";
+      data.profile.roleAr = document.getElementById("pf-role-ar").value.trim();
+      data.profile.aboutAr = document.getElementById("pf-about-ar").value.trim();
+      if (tempAvatarImg) { data.profile.avatar = tempAvatarImg; tempAvatarImg = ""; }
+      if (tempAppIcon) { data.profile.appIcon = tempAppIcon; tempAppIcon = ""; }
+      data.primaryColor = document.getElementById("pf-color").value;
+      data.secretCode = document.getElementById("pf-secret").value.trim() || "admin2026";
+      saveData();
+      applyTheme();
+      showToast("✅ تم حفظ الهوية والأيقونة!");
+    }
+
+    function addSocial() {
+      const platform = document.getElementById("s-platform").value;
+      const label = document.getElementById("s-label").value.trim() || platform;
+      const url = document.getElementById("s-url").value.trim();
+      if (!url) return alert("اكتب الرابط أو الرقم!");
+      data.socials.push({ platform, label, url });
+      document.getElementById("s-label").value = "";
+      document.getElementById("s-url").value = "";
+      saveData();
+      renderAdminLists();
+      showToast("✅ تمت إضافة الرابط!");
+    }
+
+    function renderAdminLists() {
+      document.getElementById("admin-projects-list").innerHTML = (data.projects || []).length
+        ? data.projects.map((pr, i) => `
+          <div class="list-item">
+            <div style="display:flex; align-items:center; gap:10px;">
+              ${pr.img ? `<img class="list-item-thumb" src="${esc(pr.img)}" />` : ""}
+              <div><b>${esc(pr.titleAr)}</b><div style="font-size:0.78rem; color:var(--text-muted);">${esc(pr.price || "")}</div></div>
+            </div>
+            <button class="btn-danger" onclick="deleteProject(${i})">حذف</button>
+          </div>
+        `).join("")
+        : `<p style="color:var(--text-muted); font-size:0.88rem;">لا توجد مشاريع مضافة بعد.</p>`;
+
+      document.getElementById("admin-partners-list").innerHTML = (data.partners || []).map((pt, i) => `
+        <div class="list-item">
+          <div style="display:flex; align-items:center; gap:10px;">
+            ${pt.img ? `<img class="list-item-thumb" src="${esc(pt.img)}" />` : ""}
+            <b>${esc(pt.name)}</b>
+          </div>
+          <button class="btn-danger" onclick="deletePartner(${i})">حذف</button>
+        </div>
+      `).join("");
+
+      document.getElementById("admin-messages-list").innerHTML = (data.messages || []).length
+        ? data.messages.map((m, i) => `
+          <div class="list-item" style="align-items:flex-start; flex-direction:column;">
+            <div style="width:100%; display:flex; justify-content:space-between; align-items:center;">
+              <b>${esc(m.name)}</b><button class="btn-danger" onclick="deleteMessage(${i})">حذف</button>
+            </div>
+            <div style="font-size:0.8rem; color:var(--primary);">${esc(m.email)} • ${esc(m.date)}</div>
+            <div style="font-size:0.9rem;">${esc(m.body)}</div>
+          </div>
+        `).join("")
+        : `<p style="color:var(--text-muted); text-align:center; padding:14px 0;">لا توجد رسائل واردة حالياً.</p>`;
+
+      document.getElementById("admin-socials-list").innerHTML = (data.socials || []).map((s, i) => `
+        <div class="list-item">
+          <div><b>${icons[s.platform] || "🌐"} ${esc(s.label)}</b><div style="font-size:0.78rem; color:var(--text-muted);">${esc(s.url)}</div></div>
+          <button class="btn-danger" onclick="deleteSocial(${i})">حذف</button>
+        </div>
+      `).join("");
+    }
+
+    function exportBackup() {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: "application/json" }));
+      a.download = "portfolio-backup.json";
+      a.click();
+    }
+
+    function importBackup(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = ev => {
+        try { data = JSON.parse(ev.target.result); saveData(); openAdmin(); showToast("تم استيراد النسخة!"); }
+        catch { alert("ملف غير صالح!"); }
+      };
+      r.readAsText(file);
+    }
+
+    function resetAll() {
+      if (confirm("إعادة ضبط كل البيانات للوضع الافتراضي؟")) {
+        data = JSON.parse(JSON.stringify(defaultData));
+        saveData();
+        openAdmin();
+      }
+    }
+
+    initFirebaseFromStorage();
+    render();
+  </script>
+</body>
+</html>
